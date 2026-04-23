@@ -1,0 +1,156 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   Design Tokens
+   ============================================================ */
+
+:root {
+  --color-bg: #080808;
+  --color-surface: #111111;
+  --color-gold: #c4a265;
+  --color-gold-light: #d4b87a;
+  --color-text: #f5f0eb;
+  --color-text-muted: #8a8578;
+  --color-border: #1e1e1e;
+  --nav-height: 72px;
+}
+
+/* ============================================================
+   Base Layer
+   ============================================================ */
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-inter), system-ui, sans-serif;
+    min-height: 100vh;
+  }
+
+  /* Elegant thin scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--color-bg);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-gold);
+    border-radius: 3px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-gold-light);
+  }
+
+  /* Selection color */
+  ::selection {
+    background-color: rgba(196, 162, 101, 0.3);
+    color: #fff;
+  }
+}
+
+/* ============================================================
+   Component Layer
+   ============================================================ */
+
+@layer components {
+  /* Glass morphism panel */
+  .glass {
+    background: rgba(17, 17, 17, 0.7);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(196, 162, 101, 0.08);
+  }
+
+  /* Gold gradient text */
+  .text-gradient-gold {
+    background: linear-gradient(135deg, #d4b87a 0%, #c4a265 50%, #a88844 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Gold CTA button */
+  .btn-gold {
+    @apply inline-flex items-center justify-center gap-2
+           rounded-sm
+           bg-gold px-6 py-3
+           text-sm font-medium uppercase tracking-widest text-surface-dark
+           transition-all duration-300 ease-out
+           hover:bg-gold-light hover:shadow-lg hover:shadow-gold/20
+           active:scale-[0.97]
+           disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-gold disabled:hover:shadow-none;
+  }
+
+  /* Ghost / outline button */
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2
+           rounded-sm
+           border border-gold/40 px-6 py-3
+           text-sm font-medium uppercase tracking-widest text-gold
+           transition-all duration-300 ease-out
+           hover:border-gold hover:bg-gold/10
+           active:scale-[0.97];
+  }
+
+  /* Product image placeholder */
+  .img-placeholder {
+    @apply flex items-center justify-center
+           bg-gradient-to-br from-surface-light to-surface
+           text-muted;
+  }
+
+  /* Shimmer skeleton */
+  .skeleton {
+    @apply bg-surface-light rounded;
+    background-image: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(196, 162, 101, 0.04) 50%,
+      transparent 100%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 2s linear infinite;
+  }
+}
+
+/* ============================================================
+   Utility Layer
+   ============================================================ */
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+/* ============================================================
+   Extra keyframes (not in Tailwind config)
+   ============================================================ */
+
+@keyframes drawCircle {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes drawCheck {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
