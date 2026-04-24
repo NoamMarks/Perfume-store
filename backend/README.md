@@ -20,7 +20,22 @@ pip install -r requirements.txt
 copy .env.example .env          # then edit .env with real values
 ```
 
-Fill in `.env` — at minimum `JWT_SECRET_KEY`, PayPal sandbox keys, and Cloudinary credentials.
+Fill in `.env` — at minimum `DATABASE_URL` and `JWT_SECRET_KEY`. PayPal
+and Cloudinary credentials are optional; endpoints that depend on them
+will fail at call time until they're set.
+
+## Seed the database
+
+Once `DATABASE_URL` points at an empty (but schema-initialized) Postgres
+database, load a starter catalog of eight luxury fragrances:
+
+```bash
+python -m app.core.init_db   # create tables if they don't exist yet
+python seed.py               # insert starter products (idempotent)
+```
+
+`seed.py` is a no-op if the `products` table already has rows, so it's
+safe to re-run.
 
 ## Run
 

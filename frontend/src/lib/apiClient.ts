@@ -21,6 +21,12 @@ import type {
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
+// Default per-request timeout. Server components that fetch during
+// `next build` will otherwise hang if the backend is sleeping (Neon free
+// tier) or unreachable, and Vercel's static-generation step will blow its
+// 60s budget. Keep this well under that budget.
+const DEFAULT_TIMEOUT_MS = 12_000;
+
 // ============================================================
 // Generic fetch helper
 // ============================================================
@@ -43,12 +49,15 @@ interface RequestOptions extends Omit<RequestInit, "body"> {
   body?: unknown;
   /** JWT token for admin endpoints. */
   token?: string;
+  /** Override the default per-request timeout in milliseconds. */
+  timeoutMs?: number;
 }
 
 /**
  * Thin wrapper around `fetch` that:
  * - Prefixes relative paths with BASE_URL
  * - Serialises JSON bodies
+ * - Aborts after `timeoutMs` (default DEFAULT_TIMEOUT_MS)
  * - Throws `ApiClientError` on non-2xx responses
  * - Returns parsed JSON (or `null` for 204 No Content)
  */
@@ -56,7 +65,14 @@ async function request<T>(
   path: string,
   options: RequestOptions = {},
 ): Promise<T> {
-  const { body, token, headers: extraHeaders, ...init } = options;
+  const {
+    body,
+    token,
+    headers: extraHeaders,
+    timeoutMs = DEFAULT_TIMEOUT_MS,
+    signal: callerSignal,
+    ...init
+  } = options;
 
   const headers = new Headers(extraHeaders);
   if (body !== undefined) {
@@ -66,11 +82,25 @@ async function request<T>(
     headers.set("Authorization", `Bearer ${token}`);
   }
 
-  const res = await fetch(`${BASE_URL}${path}`, {
-    ...init,
-    headers,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  });
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+  // Propagate an externally-provided AbortSignal if one was passed in.
+  if (callerSignal) {
+    if (callerSignal.aborted) controller.abort();
+    else callerSignal.addEventListener("abort", () => controller.abort(), { once: true });
+  }
+
+  let res: Response;
+  try {
+    res = await fetch(`${BASE_URL}${path}`, {
+      ...init,
+      headers,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+      signal: controller.signal,
+    });
+  } finally {
+    clearTimeout(timeoutId);
+  }
 
   if (!res.ok) {
     let errorBody: unknown;
