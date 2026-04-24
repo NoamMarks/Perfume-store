@@ -21,8 +21,10 @@ class Settings(BaseSettings):
     FRONTEND_ORIGIN: str = "http://localhost:3000"
 
     # ---------- PayPal ----------
-    PAYPAL_CLIENT_ID: str
-    PAYPAL_SECRET: str
+    # Optional so the app can boot without real credentials; requests that
+    # hit PayPal will fail at call time with a 401 from the PayPal API.
+    PAYPAL_CLIENT_ID: str | None = None
+    PAYPAL_SECRET: str | None = None
     PAYPAL_MODE: str = "sandbox"
     PAYPAL_WEBHOOK_ID: str | None = None
     PAYPAL_CURRENCY: str = "USD"
@@ -31,9 +33,10 @@ class Settings(BaseSettings):
     PAYPAL_WEBHOOK_VERIFY: bool = True
 
     # ---------- Cloudinary ----------
-    CLOUDINARY_CLOUD_NAME: str
-    CLOUDINARY_API_KEY: str
-    CLOUDINARY_API_SECRET: str
+    # Optional; leave unset until image uploads are wired up.
+    CLOUDINARY_CLOUD_NAME: str | None = None
+    CLOUDINARY_API_KEY: str | None = None
+    CLOUDINARY_API_SECRET: str | None = None
 
     # ---------- Email (Resend) ----------
     # Optional: if RESEND_API_KEY is unset, receipt sending is skipped
