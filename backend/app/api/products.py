@@ -114,7 +114,7 @@ def delete_product(
     try:
         crud_product.delete_product(db, product)
     except IntegrityError as exc:
-        # MSSQL NO ACTION on order_items.product_id refused the delete.
+        # FK from order_items.product_id refused the delete.
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail=(

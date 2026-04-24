@@ -32,12 +32,17 @@ def list_products(
     if max_price is not None:
         filters.append(Product.price <= max_price)
     if search:
-        # MSSQL default collation is case-insensitive, so LIKE matches both cases.
+        # Postgres LIKE is case-sensitive; use ILIKE for case-insensitive match.
         # Escape the user's wildcard chars so they can't broaden the search.
-        token = search.replace("[", "[[]").replace("%", "[%]").replace("_", "[_]")
+        token = (
+            search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        )
         like = f"%{token}%"
         filters.append(
-            or_(Product.name.like(like), Product.description.like(like))
+            or_(
+                Product.name.ilike(like, escape="\\"),
+                Product.description.ilike(like, escape="\\"),
+            )
         )
 
     items_stmt = select(Product)
@@ -73,8 +78,8 @@ def update_product(db: Session, product: Product, data: ProductUpdate) -> Produc
 
 def delete_product(db: Session, product: Product) -> None:
     """Delete the product. Lets IntegrityError bubble up if the FK from
-    order_items prevents deletion (MSSQL NO ACTION) — the API layer turns
-    that into a 409 Conflict."""
+    order_items prevents deletion — the API layer turns that into a 409
+    Conflict."""
     db.delete(product)
     try:
         db.commit()

@@ -1,16 +1,14 @@
 # Perfume Store — Backend
 
-FastAPI service backed by Microsoft SQL Server (Express) via ODBC Driver 17.
+FastAPI service backed by PostgreSQL (Neon) via psycopg2.
 
 ## Prerequisites
 
 - Python 3.11+
-- SQL Server Express running locally (default instance: `localhost\SQLEXPRESS`)
-- [Microsoft ODBC Driver 17 for SQL Server](https://learn.microsoft.com/sql/connect/odbc/download-odbc-driver-for-sql-server)
-- An empty database created in SQL Server, e.g.:
-  ```sql
-  CREATE DATABASE PerfumeStore;
-  ```
+- A PostgreSQL database. In production we use [Neon](https://neon.tech); any
+  Postgres 14+ instance works locally.
+- The full connection string for the database (Neon provides one in the
+  dashboard). Set it as `DATABASE_URL` in `.env`.
 
 ## Setup
 
@@ -38,7 +36,7 @@ uvicorn app.main:app --reload --port 8000
 
 If `/health/db` returns `"database": "unreachable"`, verify:
 
-1. SQL Server Express service is running.
-2. The `PerfumeStore` database exists.
-3. `DB_SERVER`, `DB_NAME`, and `DB_DRIVER` in `.env` match your local install.
-4. ODBC Driver 17 is installed (`odbcad32.exe` → Drivers tab).
+1. `DATABASE_URL` in `.env` (or the deploy environment) is correct.
+2. The database is reachable from this host (Neon projects can auto-suspend
+   on the free tier — the first request after idle may take a few seconds).
+3. The URL includes `?sslmode=require` when connecting to Neon.

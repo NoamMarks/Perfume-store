@@ -69,7 +69,7 @@ class OrderItem(Base):
         nullable=False,
         index=True,
     )
-    # No ON DELETE here: MSSQL default is NO ACTION, which prevents deleting
+    # No ON DELETE here: SQL default is NO ACTION, which prevents deleting
     # a product that still appears in historical orders.
     product_id: Mapped[int] = mapped_column(
         ForeignKey("products.id"),
